@@ -27,3 +27,10 @@ node_modules/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# OSMnx cache
+data/cache/
+
+# QGIS backup files
+*.qgz~
+*.qgs~
