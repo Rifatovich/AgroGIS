@@ -1,0 +1,29 @@
+# Environment variables
+.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
+
+# JavaScript
+node_modules/
+
+# Temporary files
+*.log
+*.tmp
+
+# Large geospatial files
+*.tif
+*.tiff
+*.osm.pbf
+
+# Operating system
+.DS_Store
+Thumbs.db
