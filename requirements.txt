@@ -21,4 +21,3 @@ tzdata==2026.6
 urllib3==2.8.1
 Django==5.2.20
 djangorestframework==3.18.3
-djangorestframework==3.18.3

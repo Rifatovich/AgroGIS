@@ -7,6 +7,21 @@ AgroGIS объединяет геопространственную базу д�
 
 ![Общий вид AgroGIS](docs/screenshots/overview.png)
 
+## Материалы проекта
+
+| Материал | Описание |
+|---|---|
+| [Отчёт по проекту](docs/AgroGIS_report.docx) | Цель, методика и результаты исследования |
+| [Тематическая карта (PDF)](docs/thematic_map.pdf) | Результаты комплексного пространственного анализа |
+| [Схема базы данных](sql/project_schema.sql) | Таблицы, ограничения и индексы |
+| [Демонстрационные SQL-запросы](sql/project_queries.sql) | Семь запросов пространственного анализа |
+| [Проект QGIS](qgis/AgroGIS.qgz) | Тематическая визуализация пространственных данных |
+
+**Автор:** Каримов Тимур  
+**Группа:** 25.М11-пу  
+**Год:** 2026
+
+
 ## Учебные дисциплины
 
 - Разработка геоприложений.
@@ -106,6 +121,66 @@ flowchart TD
 
 Для отображения веб-карты используется EPSG:3857.
 
+## Структура геопространственной базы данных
+
+База данных содержит пять основных таблиц в схеме `agro`.
+Административные районы связаны с пространственными объектами
+отношениями «один ко многим» через внешний ключ `district_id`.
+
+```mermaid
+erDiagram
+    districts ||--o{ agricultural_fields : district_id
+    districts ||--o{ roads : district_id
+    districts ||--o{ waterways : district_id
+    districts ||--o{ water_bodies : district_id
+
+    districts {
+        bigint id PK
+        bigint osm_id UK
+        text name
+        MultiPolygon geom
+    }
+    agricultural_fields {
+        bigint id PK
+        bigint district_id FK
+        text landuse
+        MultiPolygon geom
+    }
+    roads {
+        bigint id PK
+        bigint district_id FK
+        text highway
+        MultiLineString geom
+    }
+    waterways {
+        bigint id PK
+        bigint district_id FK
+        text waterway
+        MultiLineString geom
+    }
+    water_bodies {
+        bigint id PK
+        bigint district_id FK
+        text water_type
+        MultiPolygon geom
+    }
+```
+
+На диаграмме представлены основные атрибуты таблиц.
+
+Для обеспечения целостности и производительности используются:
+
+- Первичные и внешние ключи.
+- Ограничения уникальности объектов OpenStreetMap.
+- Проверки валидности и непустоты геометрий.
+- Пространственные индексы GiST.
+- Атрибутивные индексы внешних ключей.
+- Обычные и материализованные представления.
+
+Полная структура базы данных:
+[project_schema.sql](sql/project_schema.sql).
+
+
 ## Методика пространственного анализа
 
 Комплексная оценка сельскохозяйственных полей выполняется на основе следующих критериев:
@@ -190,9 +265,16 @@ AgroGIS/
 │   ├── raw/
 │   └── cache/
 ├── docs/
-│   └── screenshots/
+│   ├── screenshots/
+│   ├── AgroGIS_report.docx
+│   └── thematic_map.pdf
 ├── scripts/
 ├── sql/
+│   ├── 01_schema.sql
+│   ├── ...
+│   ├── 13_performance_comparison.sql
+│   ├── project_schema.sql
+│   └── project_queries.sql
 ├── qgis/
 │   └── AgroGIS.qgz
 ├── docker-compose.yml
@@ -237,17 +319,32 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-### 4. Загрузка и проверка данных
+### 4. Подготовка пространственных данных
+
+Исходные пространственные данные уже включены в репозиторий
+и находятся в каталоге `data/raw/`.
+
+Для проверки данных:
+
+```powershell
+python scripts/inspect_data.py
+```
+
+При необходимости обновления исходных данных из OpenStreetMap:
 
 ```powershell
 python scripts/download_osm.py
 python scripts/inspect_data.py
 ```
 
+Повторная загрузка данных не требуется для воспроизведения
+результатов проекта на сохранённом наборе данных.
+
+
 ### 5. Создание структуры базы данных
 
 ```powershell
-Get-Content sql/01_schema.sql -Raw | docker compose exec -T db psql -U agrogis_user -d agrogis -v ON_ERROR_STOP=1
+Get-Content sql/01_schema.sql -Raw -Encoding UTF8 | docker compose exec -T db psql -U agrogis_user -d agrogis -v ON_ERROR_STOP=1
 ```
 
 ### 6. Импорт данных
@@ -258,9 +355,44 @@ python scripts/import_data.py
 
 ### 7. Пространственный анализ
 
-После импорта необходимо последовательно выполнить SQL-скрипты проверки и анализа из каталога `sql/` в порядке их нумерации, начиная с `02_verify_data.sql`.
+После импорта данных необходимо последовательно выполнить
+SQL-скрипты проверки и пространственного анализа:
 
-В результате будут созданы необходимые индексы, аналитические представления и материализованное представление.
+```powershell
+Get-ChildItem sql/*.sql |
+    Where-Object { $_.Name -match '^(0[2-9]|1[0-3])_' } |
+    Sort-Object Name |
+    ForEach-Object {
+        Write-Host "`nExecuting $($_.Name)"
+        Get-Content $_.FullName -Raw -Encoding UTF8 |
+            docker compose exec -T db psql -U agrogis_user -d agrogis -v ON_ERROR_STOP=1 -P pager=off
+
+        if ($LASTEXITCODE -ne 0) {
+            throw "SQL execution failed: $($_.Name)"
+        }
+    }
+```
+
+В результате будут созданы необходимые индексы,
+аналитические представления и материализованное представление.
+
+
+### Демонстрационные SQL-запросы
+
+Для проверки результатов пространственного анализа подготовлен
+отдельный скрипт из семи запросов:
+
+[sql/project_queries.sql](sql/project_queries.sql).
+
+Запуск после подготовки базы данных:
+
+```powershell
+Get-Content sql/project_queries.sql -Raw -Encoding UTF8 | docker compose exec -T db psql -U agrogis_user -d agrogis -v ON_ERROR_STOP=1 -P pager=off
+```
+
+Для каждого запроса выводятся его номер, название, результат
+и время выполнения.
+
 
 ### 8. Запуск веб-приложения
 
