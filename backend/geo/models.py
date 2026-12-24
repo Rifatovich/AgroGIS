@@ -138,3 +138,15 @@ class FieldAnalysis(models.Model):
 
     def __str__(self):
         return f"Field analysis {self.field_id}"
+
+class WaterBuffer(models.Model):
+    id = models.IntegerField(primary_key=True)
+    buffer_distance_m = models.IntegerField()
+    geom = models.MultiPolygonField(srid=4326)
+
+    class Meta:
+        managed = False
+        db_table = '"agro"."v_water_buffer_100m"'
+
+    def __str__(self):
+        return f"Water buffer {self.buffer_distance_m} m"

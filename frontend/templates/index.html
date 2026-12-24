@@ -52,6 +52,7 @@
             </div>
         </div>
 
+
         <div class="section">
             <h3>Слои карты</h3>
 
@@ -61,10 +62,42 @@
             </label>
 
             <label class="layer">
+                <input type="checkbox" id="toggle-district" checked>
+                <i class="swatch district"></i>
+                <span>Граница района</span>
+            </label>
+
+            <label class="layer">
                 <input type="checkbox" id="toggle-fields" checked>
+                <i class="swatch suitable"></i>
                 <span>Сельскохозяйственные поля</span>
             </label>
+
+            <label class="layer">
+                <input type="checkbox" id="toggle-roads">
+                <i class="swatch roads"></i>
+                <span>Дорожная сеть</span>
+            </label>
+
+            <label class="layer">
+                <input type="checkbox" id="toggle-waterways" checked>
+                <i class="swatch waterways"></i>
+                <span>Водотоки</span>
+            </label>
+
+            <label class="layer">
+                <input type="checkbox" id="toggle-water-bodies" checked>
+                <i class="swatch water-bodies"></i>
+                <span>Водоёмы</span>
+            </label>
+
+            <label class="layer">
+                <input type="checkbox" id="toggle-buffer">
+                <i class="swatch buffer"></i>
+                <span>Буферная зона 100 м</span>
+            </label>
         </div>
+
 
         <div class="section">
             <h3>Фильтрация</h3>
@@ -89,13 +122,6 @@
             </p>
         </div>
 
-        <div class="section">
-            <h3>Информация об объекте</h3>
-            <div id="field-info" class="field-info">
-                Выберите поле на карте для просмотра характеристик.
-            </div>
-        </div>
-
         <footer class="sidebar-footer">
             PostgreSQL · PostGIS · GeoDjango · OpenLayers
         </footer>
@@ -104,6 +130,14 @@
 
     <section class="map-container">
         <div id="map"></div>
+        <div id="field-card" class="field-card" hidden>
+            <div class="field-card-header">
+                <span>ХАРАКТЕРИСТИКИ ОБЪЕКТА</span>
+                <button id="close-field-card" type="button"
+                        aria-label="Закрыть карточку">×</button>
+            </div>
+            <div id="field-info" class="field-info"></div>
+        </div>
 
         <div class="map-status" id="map-status">
             Загрузка пространственных данных…
@@ -113,6 +147,11 @@
             <h3>Условные обозначения</h3>
             <div><i class="swatch suitable"></i> Подходящие поля</div>
             <div><i class="swatch other"></i> Остальные поля</div>
+            <div><i class="swatch district"></i> Граница района</div>
+            <div><i class="swatch roads"></i> Дороги</div>
+            <div><i class="swatch waterways"></i> Водотоки</div>
+            <div><i class="swatch water-bodies"></i> Водоёмы</div>
+            <div><i class="swatch buffer"></i> Буфер 100 м</div>
         </div>
     </section>
 </main>

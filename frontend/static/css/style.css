@@ -325,3 +325,119 @@ button:hover {
         font-size: 19px;
     }
 }
+
+
+.swatch.district {
+    background: transparent;
+    border: 2px dashed #354b40;
+}
+
+.swatch.roads {
+    background: #b08b60;
+    height: 4px;
+}
+
+.swatch.waterways {
+    background: #378fbe;
+    height: 4px;
+}
+
+.swatch.water-bodies {
+    background: #5ba6d3;
+}
+
+.swatch.buffer {
+    background: rgba(92, 181, 220, 0.3);
+    border: 1px solid #378fbe;
+}
+
+.layer .swatch {
+    flex-shrink: 0;
+}
+
+.section {
+    padding: 17px 20px;
+}
+
+.layer {
+    margin: 9px 0;
+}
+
+.sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: #b8c8bc transparent;
+}
+
+.stat {
+    padding: 12px 10px;
+}
+
+.muted {
+    color: #64746a;
+}
+
+
+.field-card {
+    position: absolute;
+    top: 70px;
+    right: 16px;
+    width: 310px;
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 100px);
+    overflow-y: auto;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.13);
+    padding: 18px;
+    z-index: 5;
+}
+
+.field-card[hidden] {
+    display: none;
+}
+
+.field-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+}
+
+.field-card-header button {
+    width: 27px;
+    height: 27px;
+    padding: 0;
+    margin: 0;
+    background: #edf2ed;
+    color: var(--text);
+    font-size: 21px;
+}
+
+.field-card-header button:hover {
+    background: #dce6dd;
+}
+
+.field-card .field-info {
+    background: transparent;
+    padding: 0;
+}
+
+.field-row strong {
+    white-space: nowrap;
+}
+
+.field-status.positive {
+    background: #e1efe2;
+    color: #28643c;
+}
+
+.field-status.negative {
+    background: #f5ebd9;
+    color: #91662b;
+}

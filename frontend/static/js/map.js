@@ -145,12 +145,12 @@ async function loadFields() {
 function clearSelection() {
     selectedField = null;
     fieldLayer.changed();
-
-    byId("field-info").textContent =
-        "Выберите поле на карте для просмотра характеристик.";
+    byId("field-card").hidden = true;
+    byId("field-info").replaceChildren();
 }
 
 function showField(feature) {
+    byId("field-card").hidden = false;
     const properties = feature.getProperties();
     const panel = byId("field-info");
 
@@ -185,7 +185,9 @@ function showField(feature) {
     });
 
     const status = document.createElement("span");
-    status.className = "field-status";
+    status.className = properties.is_suitable
+        ? "field-status positive"
+        : "field-status negative";
 
     status.textContent = properties.is_suitable
         ? "Соответствует критериям"
@@ -243,3 +245,155 @@ byId("field-filter").addEventListener("change", (event) => {
 byId("reset-view").addEventListener("click", fitFields);
 
 loadFields();
+
+
+function createSpatialLayer(url, style, visible, zIndex) {
+    const source = new ol.source.Vector();
+
+    const layer = new ol.layer.Vector({
+        source: source,
+        style: style,
+        visible: visible,
+        zIndex: zIndex
+    });
+
+    let loaded = false;
+    let loading = false;
+
+    async function load() {
+        if (loaded || loading) return;
+
+        loading = true;
+
+        try {
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            const features = new ol.format.GeoJSON().readFeatures(
+                data,
+                {
+                    dataProjection: "EPSG:4326",
+                    featureProjection: map.getView().getProjection()
+                }
+            );
+
+            source.addFeatures(features);
+            loaded = true;
+
+        } catch (error) {
+            console.error(`Ошибка загрузки ${url}:`, error);
+            byId("map-status").textContent =
+                `Не удалось загрузить слой: ${url}`;
+        } finally {
+            loading = false;
+        }
+    }
+
+    layer.on("change:visible", () => {
+        if (layer.getVisible()) {
+            load();
+        }
+    });
+
+    map.addLayer(layer);
+
+    if (visible) {
+        load();
+    }
+
+    return layer;
+}
+
+baseLayer.setZIndex(0);
+fieldLayer.setZIndex(10);
+
+const districtLayer = createSpatialLayer(
+    "/api/districts/",
+    new ol.style.Style({
+        stroke: new ol.style.Stroke({
+            color: "#354b40",
+            width: 2.5,
+            lineDash: [8, 5]
+        })
+    }),
+    true,
+    50
+);
+
+const roadLayer = createSpatialLayer(
+    "/api/roads/",
+    new ol.style.Style({
+        stroke: new ol.style.Stroke({
+            color: "#b08b60",
+            width: 1.2
+        })
+    }),
+    false,
+    30
+);
+
+const waterwayLayer = createSpatialLayer(
+    "/api/waterways/",
+    new ol.style.Style({
+        stroke: new ol.style.Stroke({
+            color: "#378fbe",
+            width: 1.5
+        })
+    }),
+    true,
+    40
+);
+
+const waterBodyLayer = createSpatialLayer(
+    "/api/water-bodies/",
+    new ol.style.Style({
+        fill: new ol.style.Fill({
+            color: "rgba(91, 166, 211, 0.8)"
+        }),
+        stroke: new ol.style.Stroke({
+            color: "#378fbe",
+            width: 1
+        })
+    }),
+    true,
+    35
+);
+
+const bufferLayer = createSpatialLayer(
+    "/api/water-buffer/",
+    new ol.style.Style({
+        fill: new ol.style.Fill({
+            color: "rgba(92, 181, 220, 0.30)"
+        }),
+        stroke: new ol.style.Stroke({
+            color: "rgba(55, 143, 190, 0.6)",
+            width: 0.8
+        })
+    }),
+    false,
+    20
+);
+
+const layerControls = [
+    ["toggle-district", districtLayer],
+    ["toggle-roads", roadLayer],
+    ["toggle-waterways", waterwayLayer],
+    ["toggle-water-bodies", waterBodyLayer],
+    ["toggle-buffer", bufferLayer]
+];
+
+layerControls.forEach(([id, layer]) => {
+    byId(id).addEventListener("change", (event) => {
+        layer.setVisible(event.target.checked);
+    });
+});
+
+byId("close-field-card").addEventListener(
+    "click",
+    clearSelection
+);
