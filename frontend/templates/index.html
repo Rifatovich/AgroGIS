@@ -1,0 +1,124 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroGIS — пространственный анализ</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/ol@10.6.1/ol.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<header class="header">
+    <div class="brand">
+        <div class="brand-icon">A</div>
+        <div>
+            <h1>AgroGIS</h1>
+            <p>Пространственный анализ сельскохозяйственных территорий</p>
+        </div>
+    </div>
+    <div class="region">Краснодарский край · Динской район</div>
+</header>
+
+<main class="workspace">
+    <aside class="sidebar">
+
+        <div class="section">
+            <span class="eyebrow">АНАЛИТИЧЕСКАЯ ПАНЕЛЬ</span>
+            <h2>Обзор территории</h2>
+            <p class="muted">Оценка сельскохозяйственных земель</p>
+
+            <div class="stats">
+                <div class="stat">
+                    <span>Всего полей</span>
+                    <strong id="total-fields">—</strong>
+                </div>
+                <div class="stat accent">
+                    <span>Подходящих</span>
+                    <strong id="suitable-fields">—</strong>
+                </div>
+                <div class="stat">
+                    <span>Площадь, га</span>
+                    <strong id="total-area">—</strong>
+                </div>
+                <div class="stat">
+                    <span>Доля подходящих</span>
+                    <strong id="suitable-percent">—</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Слои карты</h3>
+
+            <label class="layer">
+                <input type="checkbox" id="toggle-basemap" checked>
+                <span>Картографическая подложка</span>
+            </label>
+
+            <label class="layer">
+                <input type="checkbox" id="toggle-fields" checked>
+                <span>Сельскохозяйственные поля</span>
+            </label>
+        </div>
+
+        <div class="section">
+            <h3>Фильтрация</h3>
+            <label for="field-filter" class="muted">Категория полей</label>
+            <select id="field-filter">
+                <option value="all">Все поля</option>
+                <option value="suitable">Подходящие</option>
+                <option value="other">Остальные</option>
+            </select>
+            <button id="reset-view">Показать всю территорию</button>
+        </div>
+
+        <div class="section">
+            <h3>Критерии оценки</h3>
+            <ul class="criteria">
+                <li>Площадь от 50 га</li>
+                <li>До дороги не более 500 м</li>
+                <li>До воды не более 500 м</li>
+            </ul>
+            <p class="muted">
+                Критерии используются в рамках учебного пространственного анализа.
+            </p>
+        </div>
+
+        <div class="section">
+            <h3>Информация об объекте</h3>
+            <div id="field-info" class="field-info">
+                Выберите поле на карте для просмотра характеристик.
+            </div>
+        </div>
+
+        <footer class="sidebar-footer">
+            PostgreSQL · PostGIS · GeoDjango · OpenLayers
+        </footer>
+
+    </aside>
+
+    <section class="map-container">
+        <div id="map"></div>
+
+        <div class="map-status" id="map-status">
+            Загрузка пространственных данных…
+        </div>
+
+        <div class="legend">
+            <h3>Условные обозначения</h3>
+            <div><i class="swatch suitable"></i> Подходящие поля</div>
+            <div><i class="swatch other"></i> Остальные поля</div>
+        </div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/ol@10.6.1/dist/ol.js"></script>
+<script src="{% static 'js/map.js' %}"></script>
+
+</body>
+</html>
